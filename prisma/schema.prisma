@@ -1,0 +1,292 @@
+// Prisma schema for Asᴛʀᴀʟ Oᴡʟs Dashboard
+// Datasource: SQLite for local dev, swap DATABASE_URL for PostgreSQL in production
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Bot Heartbeat / Status ───────────────────────────────────────────────────
+model BotStatus {
+  id           String   @id @default("singleton")
+  online       Boolean  @default(false)
+  latency      Int      @default(0)
+  guildCount   Int      @default(0)
+  userCount    Int      @default(0)
+  uptimeMs     BigInt   @default(0)
+  memoryMB     Float    @default(0)
+  cpuPercent   Float    @default(0)
+  shardCount   Int      @default(1)
+  shardId      Int      @default(0)
+  apiStatus    String   @default("unknown")
+  wsConnected  Boolean  @default(false)
+  updatedAt    DateTime @updatedAt
+}
+
+// ─── Guild root ───────────────────────────────────────────────────────────────
+model Guild {
+  id         String   @id            // Discord guild ID
+  name       String
+  iconUrl    String?
+  ownerId    String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  antinuke       AntinukeConfig?
+  antibetray     AntiBetrayConfig?
+  automod        AutomodConfig?
+  welcomer       WelcomerConfig?
+  logging        LoggingConfig?
+  autoroles      AutoroleConfig[]
+  autoreacts     AutoreactConfig[]
+  autoresponders AutoresponderConfig[]
+  giveaways      Giveaway[]
+  backups        Backup[]
+  auditLogs      AuditLog[]
+}
+
+// ─── Antinuke ─────────────────────────────────────────────────────────────────
+model AntinukeConfig {
+  id                    String  @id @default(cuid())
+  guildId               String  @unique
+  guild                 Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  enabled               Boolean @default(false)
+  antiChannelDelete     Boolean @default(true)
+  antiChannelCreate     Boolean @default(true)
+  antiRoleDelete        Boolean @default(true)
+  antiRoleCreate        Boolean @default(true)
+  antiWebhook           Boolean @default(true)
+  antiBan               Boolean @default(true)
+  antiKick              Boolean @default(true)
+  antiBotAdd            Boolean @default(true)
+  autoRecovery          Boolean @default(true)
+  punishment            String  @default("ban")   // ban | kick | strip | timeout
+  logChannelId          String?
+  channelThreshold      Int     @default(3)
+  roleThreshold         Int     @default(3)
+  banThreshold          Int     @default(3)
+  kickThreshold         Int     @default(3)
+  webhookThreshold      Int     @default(3)
+  whitelistedUserIds    String  @default("[]")    // JSON array
+  whitelistedRoleIds    String  @default("[]")    // JSON array
+
+  updatedAt             DateTime @updatedAt
+}
+
+// ─── AntiBetray ──────────────────────────────────────────────────────────────
+model AntiBetrayConfig {
+  id                       String  @id @default(cuid())
+  guildId                  String  @unique
+  guild                    Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  enabled                  Boolean @default(false)
+  extraOwnerIds            String  @default("[]")   // JSON array
+  whitelistedIds           String  @default("[]")
+  lockdownOnBetray         Boolean @default(true)
+  detectSuspiciousAdmin    Boolean @default(true)
+  detectDangerousPerms     Boolean @default(true)
+  permChangeProtection     Boolean @default(true)
+  adminAbuseDetection      Boolean @default(true)
+
+  updatedAt                DateTime @updatedAt
+}
+
+// ─── Automod ─────────────────────────────────────────────────────────────────
+model AutomodConfig {
+  id                    String  @id @default(cuid())
+  guildId               String  @unique
+  guild                 Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  enabled               Boolean @default(false)
+  spamProtection        Boolean @default(true)
+  spamThreshold         Int     @default(5)       // messages per window
+  spamWindowSeconds     Int     @default(5)
+  mentionSpam           Boolean @default(true)
+  mentionThreshold      Int     @default(5)
+  badWords              Boolean @default(true)
+  badWordList           String  @default("[]")    // JSON array
+  filterLinks           Boolean @default(false)
+  filterInvites         Boolean @default(true)
+  capsProtection        Boolean @default(true)
+  capsPercent           Int     @default(70)
+  repeatMessages        Boolean @default(true)
+  massMentions          Boolean @default(true)
+  raidProtection        Boolean @default(false)
+  raidThreshold         Int     @default(10)      // joins per minute
+  timeoutDuration       Int     @default(10)      // minutes
+  warnBeforeAction      Boolean @default(true)
+  warnThreshold         Int     @default(3)
+  action                String  @default("timeout") // timeout | kick | ban | warn
+  logChannelId          String?
+  ignoredChannelIds     String  @default("[]")
+  ignoredRoleIds        String  @default("[]")
+
+  updatedAt             DateTime @updatedAt
+}
+
+// ─── Welcomer ────────────────────────────────────────────────────────────────
+model WelcomerConfig {
+  id                    String  @id @default(cuid())
+  guildId               String  @unique
+  guild                 Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  welcomeEnabled        Boolean @default(false)
+  welcomeChannelId      String?
+  welcomeMessage        String  @default("Welcome to the server, {user}!")
+  welcomeEmbed          Boolean @default(true)
+  welcomeEmbedColor     String  @default("#5865F2")
+  welcomeEmbedTitle     String  @default("Welcome!")
+  welcomeEmbedImage     String?
+  welcomeEmbedThumbnail Boolean @default(true)
+
+  dmEnabled             Boolean @default(false)
+  dmMessage             String  @default("Welcome to {server}, {user}!")
+
+  leaveEnabled          Boolean @default(false)
+  leaveChannelId        String?
+  leaveMessage          String  @default("{user} has left the server.")
+  leaveEmbed            Boolean @default(false)
+  leaveEmbedColor       String  @default("#FF4444")
+
+  updatedAt             DateTime @updatedAt
+}
+
+// ─── Logging ─────────────────────────────────────────────────────────────────
+model LoggingConfig {
+  id                    String  @id @default(cuid())
+  guildId               String  @unique
+  guild                 Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  enabled               Boolean @default(false)
+
+  moderationEnabled     Boolean @default(true)
+  moderationChannelId   String?
+
+  memberEnabled         Boolean @default(true)
+  memberChannelId       String?
+
+  messageEnabled        Boolean @default(true)
+  messageChannelId      String?
+
+  roleEnabled           Boolean @default(true)
+  roleChannelId         String?
+
+  channelEnabled        Boolean @default(true)
+  channelLogChannelId   String?
+
+  serverEnabled         Boolean @default(false)
+  serverChannelId       String?
+
+  voiceEnabled          Boolean @default(false)
+  voiceChannelId        String?
+
+  securityEnabled       Boolean @default(true)
+  securityChannelId     String?
+
+  auditEnabled          Boolean @default(true)
+  auditChannelId        String?
+
+  updatedAt             DateTime @updatedAt
+}
+
+// ─── Autorole ────────────────────────────────────────────────────────────────
+model AutoroleConfig {
+  id          String  @id @default(cuid())
+  guildId     String
+  guild       Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  enabled     Boolean @default(false)
+  roleId      String
+  botOnly     Boolean @default(false)
+  humanOnly   Boolean @default(true)
+
+  createdAt   DateTime @default(now())
+}
+
+// ─── Autoreact ───────────────────────────────────────────────────────────────
+model AutoreactConfig {
+  id          String  @id @default(cuid())
+  guildId     String
+  guild       Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  enabled     Boolean @default(false)
+  channelId   String?
+  trigger     String?           // keyword trigger (optional)
+  emojis      String  @default("[]")  // JSON array of emoji strings
+
+  createdAt   DateTime @default(now())
+}
+
+// ─── Autoresponder ───────────────────────────────────────────────────────────
+model AutoresponderConfig {
+  id               String  @id @default(cuid())
+  guildId          String
+  guild            Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  enabled          Boolean @default(true)
+  trigger          String
+  response         String
+  matchType        String  @default("contains")  // contains | exact | startsWith
+  restrictChannels String  @default("[]")         // JSON array of channel IDs
+  restrictRoles    String  @default("[]")         // JSON array of role IDs
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+// ─── Giveaway ────────────────────────────────────────────────────────────────
+model Giveaway {
+  id            String   @id @default(cuid())
+  guildId       String
+  guild         Guild    @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  channelId     String
+  messageId     String?
+  prize         String
+  winnersCount  Int      @default(1)
+  requiredRoleId String?
+  hostedBy      String   // Discord user ID
+  endsAt        DateTime
+  ended         Boolean  @default(false)
+  winnerIds     String   @default("[]")  // JSON array
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// ─── Backup ──────────────────────────────────────────────────────────────────
+model Backup {
+  id          String   @id @default(cuid())
+  guildId     String
+  guild       Guild    @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  name        String
+  createdBy   String   // Discord user ID
+  sizeBytes   Int      @default(0)
+  data        String   // JSON blob: roles, channels, settings
+  restoredAt  DateTime?
+
+  createdAt   DateTime @default(now())
+}
+
+// ─── Audit Log ───────────────────────────────────────────────────────────────
+model AuditLog {
+  id         String   @id @default(cuid())
+  guildId    String
+  guild      Guild    @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  userId     String
+  username   String
+  action     String
+  module     String
+  details    String   @default("{}")  // JSON
+  result     String   @default("success")  // success | failed | partial
+  ipAddress  String?
+
+  createdAt  DateTime @default(now())
+}

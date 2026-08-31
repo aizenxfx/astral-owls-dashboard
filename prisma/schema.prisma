@@ -47,6 +47,7 @@ model Guild {
   giveaways      Giveaway[]
   backups        Backup[]
   auditLogs      AuditLog[]
+  moderationLogs ModerationLog[]
 }
 
 // ─── Antinuke ─────────────────────────────────────────────────────────────────
@@ -96,37 +97,116 @@ model AntiBetrayConfig {
   updatedAt                DateTime @updatedAt
 }
 
-// ─── Automod ─────────────────────────────────────────────────────────────────
+// ─── Automod Master & Granular Modules ───────────────────────────────────────
 model AutomodConfig {
   id                    String  @id @default(cuid())
   guildId               String  @unique
   guild                 Guild   @relation(fields: [guildId], references: [id], onDelete: Cascade)
 
+  // Master Engine
   enabled               Boolean @default(false)
-  spamProtection        Boolean @default(true)
-  spamThreshold         Int     @default(5)       // messages per window
+
+  // 1. Anti Spam
+  antiSpamEnabled       Boolean @default(true)
+  antiSpamPunishment    String  @default("timeout") // warn | timeout | kick | ban
+  spamThreshold         Int     @default(5)         // messages per window
   spamWindowSeconds     Int     @default(5)
-  mentionSpam           Boolean @default(true)
+  duplicateThreshold    Int     @default(3)
+  repeatedMsgThreshold  Int     @default(3)
+
+  // 2. Anti Emoji Spam
+  antiEmojiSpamEnabled  Boolean @default(true)
+  antiEmojiPunishment   String  @default("warn")
+  maxEmojis             Int     @default(8)
+  emojiWindowSeconds    Int     @default(5)
+
+  // 3. Anti Mass Mention
+  antiMassMentionEnabled Boolean @default(true)
+  antiMassMentionPunishment String @default("timeout")
+  maxUserMentions       Int     @default(5)
+  maxRoleMentions       Int     @default(2)
   mentionThreshold      Int     @default(5)
-  badWords              Boolean @default(true)
-  badWordList           String  @default("[]")    // JSON array
-  filterLinks           Boolean @default(false)
+
+  // 4. Anti Invite Spam
+  antiInviteSpamEnabled Boolean @default(true)
+  antiInvitePunishment  String  @default("timeout")
   filterInvites         Boolean @default(true)
-  capsProtection        Boolean @default(true)
+
+  // 5. Bad Words Filter
+  badWordsEnabled       Boolean @default(true)
+  badWordsPunishment    String  @default("warn")
+  badWordList           String  @default("[]")    // JSON array of strings
+  badWordStrictness     String  @default("medium") // low | medium | high
+
+  // 6. Caps Filter
+  capsFilterEnabled     Boolean @default(true)
+  capsFilterPunishment  String  @default("warn")
   capsPercent           Int     @default(70)
-  repeatMessages        Boolean @default(true)
-  massMentions          Boolean @default(true)
-  raidProtection        Boolean @default(false)
-  raidThreshold         Int     @default(10)      // joins per minute
-  timeoutDuration       Int     @default(10)      // minutes
+  minCapsLength         Int     @default(10)
+
+  // 7. Duplicate Message Detection
+  duplicateMsgEnabled   Boolean @default(true)
+  duplicateMsgPunishment String @default("warn")
+  duplicateLookbackSecs Int     @default(30)
+
+  // 8. Repeated Characters Filter
+  repeatedCharsEnabled  Boolean @default(true)
+  repeatedCharsPunishment String @default("warn")
+  maxRepeatedChars      Int     @default(6)
+
+  // 9. NSFW Filter
+  nsfwFilterEnabled     Boolean @default(true)
+  nsfwFilterPunishment  String  @default("kick")
+  nsfwSensitivity       String  @default("high") // low | medium | high
+
+  // Link Management
+  filterLinks           Boolean @default(false)
+  blockSuspiciousUrls   Boolean @default(true)
+  allowedDomains        String  @default("[]")    // JSON array of strings: ["discord.com", "youtube.com", "github.com"]
+  blockedDomains        String  @default("[]")    // JSON array of strings: ["grabify.link", "free-nitro.ru"]
+  domainRules           String  @default("[]")    // JSON array: [{ domain, rule, reason, addedAt }]
+
+  // Moderation Actions & Execution
+  deleteOffendingMsg    Boolean @default(true)
   warnBeforeAction      Boolean @default(true)
   warnThreshold         Int     @default(3)
-  action                String  @default("timeout") // timeout | kick | ban | warn
+  timeoutDuration       Int     @default(10)      // minutes
   logChannelId          String?
   ignoredChannelIds     String  @default("[]")
   ignoredRoleIds        String  @default("[]")
 
+  // Statistics counters
+  spamBlockedCount      Int     @default(0)
+  invitesBlockedCount   Int     @default(0)
+  linksBlockedCount     Int     @default(0)
+  badWordsFilteredCount Int     @default(0)
+  capsFilteredCount     Int     @default(0)
+  nsfwFilteredCount     Int     @default(0)
+  massMentionsBlockedCount Int  @default(0)
+  totalViolationsCount  Int     @default(0)
+
   updatedAt             DateTime @updatedAt
+}
+
+// ─── Moderation Activity Logs ────────────────────────────────────────────────
+model ModerationLog {
+  id             String   @id @default(cuid())
+  guildId        String
+  guild          Guild    @relation(fields: [guildId], references: [id], onDelete: Cascade)
+
+  actionType     String   // SPAM_DETECTED, USER_WARNED, USER_TIMED_OUT, USER_KICKED, USER_BANNED, LINK_BLOCKED, INVITE_BLOCKED, BAD_WORD_FILTERED, NSFW_DETECTED, CAPS_DETECTED, DUPLICATE_MESSAGE, REPEATED_CHARS, MASS_MENTION
+  userId         String
+  username       String
+  userAvatar     String?
+  channelId      String
+  channelName    String?
+  module         String   // anti_spam, anti_emoji, anti_mass_mention, anti_invite, bad_words, caps_filter, duplicate_msg, repeated_chars, nsfw_filter, link_filter
+  punishment     String   // warn, timeout, kick, ban, delete
+  reason         String
+  contentSnippet String?
+  status         String   @default("enforced") // enforced | failed | pending | dismissed
+
+  createdAt      DateTime @default(now())
 }
 
 // ─── Welcomer ────────────────────────────────────────────────────────────────

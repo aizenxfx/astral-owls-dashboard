@@ -32,6 +32,7 @@ const modules = [
   { id: "voice", label: "Voice", icon: Volume2, href: "voice" },
   { id: "welcomer", label: "Welcomer", icon: UserPlus, href: "welcomer" },
   { id: "giveaway", label: "Giveaway", icon: Gift, href: "giveaway" },
+  { id: "backup", label: "Backup Bot", icon: Database, href: "backup", badge: "new" },
   { id: "ticket", label: "Ticket", icon: Ticket, href: "ticket", badge: "new" },
   { id: "invite-tracker", label: "Invite Tracker", icon: UserCheck, href: "invite-tracker", badge: "new" },
 
@@ -55,7 +56,6 @@ const modules = [
   { id: "antibetray", label: "AntiBetray", icon: Eye, href: "antibetray", badge: "security" },
   { id: "embed-builder", label: "Embed Builder", icon: Code2, href: "embed-builder" },
   { id: "autoreact", label: "Autoreact", icon: Heart, href: "autoreact" },
-  { id: "backup", label: "Backup Bot", icon: Database, href: "backup", badge: "new" },
   { id: "audit-logs", label: "Audit Logs", icon: ClipboardList, href: "audit-logs" },
 ];
 

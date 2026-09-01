@@ -7,31 +7,56 @@ import {
   LayoutDashboard, Settings, Shield, Eye, Zap, UserPlus,
   FileText, Crown, Users, Heart, MessageSquare, Gift,
   Code2, Database, ClipboardList, ChevronLeft, ChevronRight,
-  Gavel, CheckCircle2
+  Gavel, CheckCircle2, Wrench, Music2, Sparkles, Gamepad2,
+  Ban, Server, Volume2, Ticket, UserCheck, Star, Hash,
+  Radio, Bot, Rocket, Award, Pin, Lock, Boxes, Mail, Cake
 } from "lucide-react";
 import { useState } from "react";
 
 const modules = [
   { id: "overview", label: "Overview", icon: LayoutDashboard, href: "" },
   { id: "settings", label: "Server Settings", icon: Settings, href: "settings" },
-  { id: "divider1", label: "CORE SECURITY", divider: true },
-  { id: "automod", label: "Automod", icon: Zap, href: "automod", badge: "core", isAutomod: true },
-  { id: "antinuke", label: "Antinuke", icon: Shield, href: "antinuke", badge: "security" },
-  { id: "antibetray", label: "AntiBetray", icon: Eye, href: "antibetray", badge: "security" },
+
+  { id: "divider-main", label: "☁️ MAIN FEATURES", divider: true },
+  { id: "antinuke", label: "Security", icon: Shield, href: "antinuke", badge: "security" },
+  { id: "automod", label: "Automoderation", icon: Zap, href: "automod", isAutomod: true },
+  { id: "utility", label: "Utility", icon: Wrench, href: "utility" },
+  { id: "music", label: "Music", icon: Music2, href: "music" },
+  { id: "autoresponder", label: "Autoreact & responder", icon: MessageSquare, href: "autoresponder" },
   { id: "moderation", label: "Moderation", icon: Gavel, href: "moderation" },
-  { id: "verification", label: "Verification", icon: CheckCircle2, href: "verification" },
-  { id: "divider2", label: "COMMUNITY & LOGS", divider: true },
+  { id: "autorole", label: "Autorole & Invc", icon: Users, href: "autorole" },
+  { id: "fun", label: "Fun", icon: Sparkles, href: "fun" },
+  { id: "games", label: "Games", icon: Gamepad2, href: "games" },
+  { id: "ignore-channels", label: "Ignore Channels", icon: Ban, href: "ignore-channels" },
+  { id: "server", label: "Server", icon: Server, href: "server" },
+  { id: "voice", label: "Voice", icon: Volume2, href: "voice" },
   { id: "welcomer", label: "Welcomer", icon: UserPlus, href: "welcomer" },
-  { id: "logging", label: "Logging", icon: FileText, href: "logging" },
+  { id: "giveaway", label: "Giveaway", icon: Gift, href: "giveaway" },
+  { id: "ticket", label: "Ticket", icon: Ticket, href: "ticket", badge: "new" },
+  { id: "invite-tracker", label: "Invite Tracker", icon: UserCheck, href: "invite-tracker", badge: "new" },
+
+  { id: "divider-extra", label: "📁 EXTRA FEATURES", divider: true },
+  { id: "logging", label: "Advance Logging", icon: FileText, href: "logging" },
+  { id: "vanityroles", label: "Vanityroles", icon: Star, href: "vanityroles" },
+  { id: "counting", label: "Counting", icon: Hash, href: "counting", badge: "new" },
+  { id: "j2c", label: "J2C", icon: Radio, href: "j2c", badge: "new" },
+  { id: "ai", label: "AI", icon: Bot, href: "ai", badge: "new" },
+  { id: "boost", label: "Boost", icon: Rocket, href: "boost", badge: "new" },
+  { id: "leveling", label: "Leveling", icon: Award, href: "leveling", badge: "new" },
+  { id: "sticky", label: "Sticky", icon: Pin, href: "sticky", badge: "new" },
+  { id: "verification", label: "Verification", icon: CheckCircle2, href: "verification", badge: "new" },
+  { id: "encryption", label: "Encryption", icon: Lock, href: "encryption", badge: "new" },
+  { id: "minecraft", label: "Minecraft", icon: Boxes, href: "minecraft", badge: "new" },
+  { id: "joindm", label: "Joindm", icon: Mail, href: "joindm", badge: "new" },
+  { id: "birthday", label: "Birthday", icon: Cake, href: "birthday", badge: "new" },
+  { id: "custom-role", label: "Customrole", icon: Crown, href: "custom-role" },
+
+  { id: "divider-system", label: "🛠️ SYSTEM & TOOLS", divider: true },
+  { id: "antibetray", label: "AntiBetray", icon: Eye, href: "antibetray", badge: "security" },
+  { id: "embed-builder", label: "Embed Builder", icon: Code2, href: "embed-builder" },
+  { id: "autoreact", label: "Autoreact", icon: Heart, href: "autoreact" },
   { id: "backup", label: "Backup", icon: Database, href: "backup" },
   { id: "audit-logs", label: "Audit Logs", icon: ClipboardList, href: "audit-logs" },
-  { id: "divider3", label: "ROLES & TOOLS", divider: true },
-  { id: "custom-role", label: "Custom Role", icon: Crown, href: "custom-role" },
-  { id: "autorole", label: "Autorole", icon: Users, href: "autorole" },
-  { id: "autoreact", label: "Autoreact", icon: Heart, href: "autoreact" },
-  { id: "autoresponder", label: "Autoresponder", icon: MessageSquare, href: "autoresponder" },
-  { id: "giveaway", label: "Giveaway", icon: Gift, href: "giveaway" },
-  { id: "embed-builder", label: "Embed Builder", icon: Code2, href: "embed-builder" },
 ];
 
 interface SidebarProps {
@@ -75,7 +100,7 @@ export default function Sidebar({ guildId }: SidebarProps) {
             if (collapsed) return null;
             return (
               <div key={mod.id} className="px-3 pt-3.5 pb-1">
-                <span className="text-[10px] font-bold tracking-widest text-silver-muted/60 uppercase">
+                <span className="text-[10px] font-bold tracking-widest text-silver-muted/70 uppercase flex items-center gap-1">
                   {mod.label}
                 </span>
               </div>
@@ -88,6 +113,7 @@ export default function Sidebar({ guildId }: SidebarProps) {
             : pathname.startsWith(href);
 
           const isAutomod = (mod as any).isAutomod;
+          const badge = (mod as any).badge;
 
           return (
             <Link
@@ -110,7 +136,7 @@ export default function Sidebar({ guildId }: SidebarProps) {
               )}
               {!collapsed && (
                 <>
-                  <span className={cn("flex-1 text-sm font-medium", isAutomod && isActive && "text-white font-semibold")}>
+                  <span className={cn("flex-1 text-sm font-medium truncate", isAutomod && isActive && "text-white font-semibold")}>
                     {mod.label}
                   </span>
                   {isAutomod && (
@@ -118,7 +144,12 @@ export default function Sidebar({ guildId }: SidebarProps) {
                       ACTIVE
                     </span>
                   )}
-                  {((mod as any).badge === "security") && (
+                  {badge === "new" && (
+                    <span className="text-[8px] font-black bg-gradient-to-r from-rose-500 to-red-600 text-white rounded px-1.5 py-0.2 uppercase tracking-wide shadow-sm animate-pulse">
+                      NEW
+                    </span>
+                  )}
+                  {badge === "security" && (
                     <span className="text-[9px] font-bold bg-blue-cosmic/30 text-blue-glow border border-blue-cosmic/30 rounded px-1.5 py-0.5 uppercase tracking-wide">
                       SEC
                     </span>
@@ -144,3 +175,4 @@ export default function Sidebar({ guildId }: SidebarProps) {
     </aside>
   );
 }
+

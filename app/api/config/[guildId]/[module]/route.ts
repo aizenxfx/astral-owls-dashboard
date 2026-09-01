@@ -1,6 +1,36 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth, requireGuildAccess, writeAuditLog } from "@/lib/permissions";
 import { db } from "@/lib/db";
+import fs from "fs";
+import path from "path";
+
+const CONFIGS_DIR = path.join(process.cwd(), "data", "configs");
+
+function ensureConfigDir() {
+  if (!fs.existsSync(CONFIGS_DIR)) {
+    fs.mkdirSync(CONFIGS_DIR, { recursive: true });
+  }
+}
+
+function getFileConfig(guildId: string, module: string) {
+  ensureConfigDir();
+  const filePath = path.join(CONFIGS_DIR, `${guildId}_${module}.json`);
+  if (fs.existsSync(filePath)) {
+    try {
+      return JSON.parse(fs.readFileSync(filePath, "utf-8"));
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+function setFileConfig(guildId: string, module: string, data: any) {
+  ensureConfigDir();
+  const filePath = path.join(CONFIGS_DIR, `${guildId}_${module}.json`);
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), "utf-8");
+  return data;
+}
 
 // GET /api/config/[guildId]/[module]
 export async function GET(
@@ -75,7 +105,7 @@ async function getModuleConfig(guildId: string, module: string) {
     case "autoresponder":
       return db.autoresponderConfig.findMany({ where: { guildId } });
     default:
-      return null;
+      return getFileConfig(guildId, module);
   }
 }
 
@@ -112,7 +142,7 @@ async function updateModuleConfig(guildId: string, module: string, data: any) {
         create: { guildId, ...sanitize(data, ["guildId", "id", "updatedAt"]) },
       });
     default:
-      throw new Error(`Unknown module: ${module}`);
+      return setFileConfig(guildId, module, data);
   }
 }
 
@@ -135,3 +165,4 @@ async function notifyBot(guildId: string, module: string, data: any) {
     signal: AbortSignal.timeout(3000),
   });
 }
+

@@ -136,6 +136,7 @@ export default function OverviewPage() {
     { label: "Minecraft", desc: "Live Minecraft server player counter, MOTD & skins", icon: Boxes, href: "minecraft", badge: "NEW", color: "text-emerald-400" },
     { label: "Joindm", desc: "Automated welcome direct messages to new members", icon: Mail, href: "joindm", badge: "NEW", color: "text-blue-bright" },
     { label: "Birthday", desc: "Member birthday reminders & temporary VIP role", icon: Cake, href: "birthday", badge: "NEW", color: "text-pink-400" },
+    { label: "Backup Bot", desc: "Full server snapshots, 1-click restore & auto-backups", icon: Database, href: "backup", badge: "NEW", color: "text-cyan-accent" },
     { label: "Customrole", desc: "Personal VIP & Booster custom roles with hex colors", icon: Crown, href: "custom-role", color: "text-yellow-400" },
   ];
 

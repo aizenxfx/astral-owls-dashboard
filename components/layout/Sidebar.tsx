@@ -55,7 +55,7 @@ const modules = [
   { id: "antibetray", label: "AntiBetray", icon: Eye, href: "antibetray", badge: "security" },
   { id: "embed-builder", label: "Embed Builder", icon: Code2, href: "embed-builder" },
   { id: "autoreact", label: "Autoreact", icon: Heart, href: "autoreact" },
-  { id: "backup", label: "Backup", icon: Database, href: "backup" },
+  { id: "backup", label: "Backup Bot", icon: Database, href: "backup", badge: "new" },
   { id: "audit-logs", label: "Audit Logs", icon: ClipboardList, href: "audit-logs" },
 ];
 

@@ -2,13 +2,17 @@
 
 import { useEffect } from "react";
 import { useParams } from "next/navigation";
-import { Volume2, Mic, MicOff, Radio, Users, Clock, Shield, Sliders } from "lucide-react";
+import {
+  Volume2, Mic, MicOff, Radio, Users, Clock, Shield,
+  Sliders, ShieldAlert, Sparkles, CheckCircle2, UserX, RotateCcw
+} from "lucide-react";
 import {
   useModuleConfig, Toggle, TextInput, NumberInput, ConfigSection, SaveBar, ModulePage
 } from "@/components/ui/ModuleComponents";
 
 const DEFAULT = {
   enabled: true,
+  antiVcDeleteKickAndRecreate: true,
   voiceActivityTracking: true,
   voiceActivityXpPerMin: 15,
   afkAutoMoveMinutes: 15,
@@ -38,12 +42,44 @@ export default function VoiceMasterPage() {
 
   return (
     <ModulePage
-      title="Voice Master & Activity Tracker"
-      description="Voice channel management, voice activity leaderboards, AFK mover, mass voice actions, and voice event logging."
+      title="Voice Master & Security Engine"
+      description="Voice channel protection, anti-nuke deletion auto-recovery, AFK mover, and voice activity leaderboards."
       icon={Volume2}
       iconColor="text-orange-warn"
       loading={config === null}
     >
+      {/* 🛡️ Voice Channel Protection Status Banner */}
+      <div className="glass-card p-5 border-l-4 border-red-danger bg-gradient-to-r from-navy-card/90 via-navy-deep/80 to-space-dark/90">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="px-2 py-0.5 rounded text-[10px] font-black bg-red-danger/20 text-red-danger border border-red-danger/40 uppercase tracking-wider">
+                Active Shield
+              </span>
+              <span className="text-white font-bold text-sm">Anti-VC Deletion: Auto-Kick & Recreate</span>
+            </div>
+            <p className="text-xs text-silver-muted leading-relaxed">
+              If an unauthorized user deletes any Voice Channel, the bot will <strong>automatically kick that person</strong> from the server and <strong>recreate the VC</strong> with exact same settings.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-mono font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 px-3 py-1 rounded-lg flex items-center gap-1.5">
+              <Shield className="w-3.5 h-3.5" /> Shield Active
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <ConfigSection title="Voice Channel Anti-Nuke Shield">
+        <Toggle
+          checked={c.antiVcDeleteKickAndRecreate}
+          onChange={(v) => update({ antiVcDeleteKickAndRecreate: v })}
+          label="Auto-Kick & Recreate on VC Deletion"
+          description="Instantly kicks anyone who deletes a voice channel and recreates the voice channel with exact category, bitrate, and permissions."
+        />
+      </ConfigSection>
+
       <ConfigSection title="Voice Activity & XP Tracker">
         <Toggle
           checked={c.voiceActivityTracking}

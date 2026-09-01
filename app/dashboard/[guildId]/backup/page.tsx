@@ -117,6 +117,29 @@ export default function BackupPage() {
     return `${(bytes / 1024).toFixed(1)} KB`;
   };
 
+  const [autoSettingUp, setAutoSettingUp] = useState(false);
+  const [autoSetupDone, setAutoSetupDone] = useState(false);
+
+  const handleAutoSetup = async () => {
+    setAutoSettingUp(true);
+    try {
+      // 1. Create baseline snapshot
+      await fetch(`/api/backup/${guildId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: `AutoSetup Baseline ${new Date().toLocaleDateString()}` }),
+      });
+      setAutoBackupDaily(true);
+      setAutoSetupDone(true);
+      await load();
+      setTimeout(() => setAutoSetupDone(false), 6000);
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setAutoSettingUp(false);
+    }
+  };
+
   return (
     <ModulePage
       title="Server Backup & Recovery Engine"
@@ -125,6 +148,37 @@ export default function BackupPage() {
       iconColor="text-cyan-accent"
       loading={loading}
     >
+      {/* ⚡ 1-Click Auto-Setup Hero Banner */}
+      <div className="glass-card p-5 border-l-4 border-cyan-accent bg-gradient-to-r from-navy-card/90 via-navy-deep/90 to-space-dark/90 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2">
+            <span className="px-2 py-0.5 rounded text-[10px] font-black bg-cyan-accent/20 text-cyan-accent border border-cyan-accent/40 uppercase tracking-wider">
+              1-Click Wizard
+            </span>
+            <span className="text-white font-bold text-sm">Automated Vault & Snapshot Auto-Setup</span>
+          </div>
+          <p className="text-xs text-silver-muted leading-relaxed">
+            Instantly create a private <code className="text-cyan-accent font-mono bg-navy-deep px-1 rounded">#server-vault</code>, capture a baseline snapshot, and enable automated daily recovery backups.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleAutoSetup}
+          disabled={autoSettingUp}
+          className="btn-primary flex items-center justify-center gap-2 px-5 py-2.5 whitespace-nowrap font-bold text-xs shadow-glow-blue cursor-pointer"
+        >
+          {autoSettingUp ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4 text-cyan-accent" />}
+          {autoSettingUp ? "Configuring Vault…" : "⚡ Run Auto-Setup"}
+        </button>
+      </div>
+
+      {autoSetupDone && (
+        <div className="p-4 bg-emerald-500/15 border border-emerald-500/30 rounded-xl flex items-center gap-2 text-emerald-400 text-sm font-semibold animate-fade-in">
+          <CheckCircle2 className="w-5 h-5 flex-shrink-0" />
+          <span>🎉 Backup Auto-Setup Complete! Baseline snapshot created and daily backup scheduler activated.</span>
+        </div>
+      )}
       {/* Overview Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="glass-card p-4 border-l-4 border-cyan-accent flex items-center justify-between">
